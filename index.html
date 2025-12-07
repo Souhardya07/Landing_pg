@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindCanvas | Emotion-Based Image Generator</title>
+    <meta name="description" content="Transform your emotions into visual art using AI. A therapeutic tool for mental wellness.">
+    <meta name="keywords" content="emotion, AI, image generation, mental wellness, therapy, speech-to-text">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#ffffff",
+                        secondary: "#2E8B57", // Sea Green
+                        accent: "#00CED1", // Dark Turquoise
+                        "neon-green": "#39FF14",
+                        "cyan-blue": "#00FFFF",
+                        "light-bg": "#F8F9FA",
+                        "dark-bg": "#1A1A2E",
+                        "card-bg": "#FFFFFF",
+                        "text-primary": "#2C3E50",
+                        "text-secondary": "#7F8C8D"
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                        'serif': ['Playfair Display', 'serif']
+                    },
+                    spacing: {
+                        '128': '32rem',
+                        '144': '36rem'
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #f5faff 0%, #E8F5E9 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(46, 139, 87, 0.1);
+        }
+        .pulse-ring {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+        .wave-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='20' viewBox='0 0 100 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 10 C20 0, 40 20, 60 10 S80 0, 100 10 V20 H0 Z' fill='%232E8B57' fill-opacity='0.1'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg font-sans text-text-primary">
+    <!-- Navigation -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-sm shadow-sm">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-gradient-to-br from-secondary to-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-brain text-white text-xl"></i>
+                    </div>
+                    <span class="text-2xl font-bold text-secondary">Mind<span class="text-accent">Canvas</span></span>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="nav-link text-gray-700 hover:text-secondary font-medium transition-colors duration-200">Home</a>
+                    <a href="#dashboard" class="nav-link text-gray-700 hover:text-secondary font-medium transition-colors duration-200">Dashboard</a>
+                    <a href="#generate" class="nav-link text-gray-700 hover:text-secondary font-medium transition-colors duration-200">Generate</a>
+                    <a href="#gallery" class="nav-link text-gray-700 hover:text-secondary font-medium transition-colors duration-200">Gallery</a>
+                    <a href="#about" class="nav-link text-gray-700 hover:text-secondary font-medium transition-colors duration-200">About</a>
+                    <a href="#contact" class="nav-link text-gray-700 hover:text-secondary font-medium transition-colors duration-200">Contact</a>
+                    
+                    <!-- User Menu -->
+                    <div class="relative group">
+                        <button class="flex items-center space-x-2 bg-light-bg rounded-full px-4 py-2 hover:bg-secondary/10 transition-colors">
+                            <div class="w-8 h-8 bg-gradient-to-br from-secondary to-accent rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-white text-sm"></i>
+                            </div>
+                            <span class="font-medium">Rishab Kishore</span>
+                            <i class="fas fa-chevron-down text-sm"></i>
+                        </button>
+                        
+                        <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                            <a href="#profile" class="block px-4 py-2 hover:bg-light-bg"><i class="fas fa-user-circle mr-2"></i>Profile</a>
+                            <a href="#settings" class="block px-4 py-2 hover:bg-light-bg"><i class="fas fa-cog mr-2"></i>Settings</a>
+                            <a href="#logout" class="block px-4 py-2 hover:bg-light-bg text-red-600"><i class="fas fa-sign-out-alt mr-2"></i>Logout</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-button" class="md:hidden text-gray-700">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- Mobile Navigation -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4 border-t">
+                <div class="flex flex-col space-y-4 mt-4">
+                    <a href="#home" class="nav-link text-gray-700 hover:text-secondary">Home</a>
+                    <a href="#dashboard" class="nav-link text-gray-700 hover:text-secondary">Dashboard</a>
+                    <a href="#generate" class="nav-link text-gray-700 hover:text-secondary">Generate</a>
+                    <a href="#gallery" class="nav-link text-gray-700 hover:text-secondary">Gallery</a>
+                    <a href="#about" class="nav-link text-gray-700 hover:text-secondary">About</a>
+                    <a href="#contact" class="nav-link text-gray-700 hover:text-secondary">Contact</a>
+                    <div class="pt-4 border-t">
+                        <a href="#profile" class="block py-2"><i class="fas fa-user-circle mr-2"></i>Profile</a>
+                        <a href="#settings" class="block py-2"><i class="fas fa-cog mr-2"></i>Settings</a>
+                        <a href="#logout" class="block py-2 text-red-600"><i class="fas fa-sign-out-alt mr-2"></i>Logout</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="py-16 md:py-24">
+            <div class="container mx-auto px-4">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+                            <span class="text-secondary">Transform</span> Your<br>
+                            <span class="text-accent">Emotions</span> Into<br>
+                            <span class="text-neon-green">Art</span>
+                        </h1>
+                        <p class="text-lg text-text-secondary mb-8 max-w-2xl">
+                            MindCanvas uses advanced AI to convert your spoken emotions into beautiful, 
+                            realistic images. Our therapeutic tool helps visualize feelings for better 
+                            mental wellness and self-understanding.
+                        </p>
+                        <div class="flex flex-wrap gap-4">
+                            <button class="bg-secondary text-white px-8 py-3 rounded-full font-semibold hover:bg-secondary/90 transition-colors flex items-center">
+                                <i class="fas fa-play-circle mr-2"></i> Start Generating
+                            </button>
+                            <button class="border-2 border-secondary text-secondary px-8 py-3 rounded-full font-semibold hover:bg-secondary/10 transition-colors">
+                                Learn More
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="relative">
+                        <div class="relative z-10">
+                            <div class="bg-white rounded-2xl shadow-xl p-6 card-hover">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h3 class="text-xl font-bold text-secondary">Live Generation Preview</h3>
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                        <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-6">
+                                    <div class="flex items-center space-x-4 mb-4">
+                                        <div class="relative">
+                                            <div class="w-16 h-16 bg-gradient-to-br from-accent to-cyan-blue rounded-full flex items-center justify-center pulse-ring">
+                                                <i class="fas fa-microphone text-white text-2xl"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold text-lg">Speech Input Active</h4>
+                                            <p class="text-text-secondary">Speak your emotions...</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="bg-light-bg rounded-lg p-4 mb-4">
+                                        <p class="text-text-primary italic">"I feel peaceful watching the sunset over calm ocean waves..."</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-lg p-4">
+                                        <p class="text-sm font-semibold text-accent mb-2">Detected Emotion</p>
+                                        <p class="text-lg font-bold">Peaceful</p>
+                                    </div>
+                                    <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-4">
+                                        <p class="text-sm font-semibold text-secondary mb-2">Confidence</p>
+                                        <p class="text-lg font-bold">92%</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="absolute -top-6 -right-6 w-64 h-64 bg-gradient-to-br from-accent/20 to-cyan-blue/20 rounded-full blur-3xl"></div>
+                        <div class="absolute -bottom-6 -left-6 w-64 h-64 bg-gradient-to-br from-secondary/20 to-neon-green/20 rounded-full blur-3xl"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="py-16 bg-white wave-pattern">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">Your <span class="text-secondary">Wellness</span> Dashboard</h2>
+                    <p class="text-text-secondary max-w-2xl mx-auto">Track your emotional journey and progress over time</p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+                    <!-- User Profile Card -->
+                    <div class="bg-card-bg rounded-2xl shadow-lg p-6 card-hover">
+                        <div class="flex items-center space-x-4 mb-6">
+                            <div class="w-20 h-20 rounded-full overflow-hidden border-4 border-accent/20">
+                                <img src="https://picsum.photos/200?random=1" alt="User profile" class="w-full h-full object-cover" loading="lazy">
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold">Rishab Kishore</h3>
+                                <p class="text-text-secondary">Therapy Patient</p>
+                                <div class="flex items-center mt-1">
+                                    <i class="fas fa-map-marker-alt text-accent mr-2"></i>
+                                    <span class="text-sm">Bhawanipore, Kolkata , INDIA</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">Therapist</span>
+                                <span class="font-semibold">Dr Sumanta Sarkar (20 years of experience)</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">Age</span>
+                                <span class="font-semibold">55</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">Occupation</span>
+                                <span class="font-semibold">Software Engineer</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">Joined</span>
+                                <span class="font-semibold">4 months & 11 days ago</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">Sessions</span>
+                                <span class="font-semibold">11</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Stats -->
+                    <div class="bg-card-bg rounded-2xl shadow-lg p-6 card-hover">
+                        <h3 class="text-xl font-bold mb-6">Emotional Progress</h3>
+                        
+                        <div class="space-y-6">
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-medium">Positive Emotions</span>
+                                    <span class="font-bold text-secondary">78%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-secondary h-2 rounded-full" style="width: 78%"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-medium">Stress Level</span>
+                                    <span class="font-bold text-accent">42%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-accent h-2 rounded-full" style="width: 42%"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-medium">Memory Retention</span>
+                                    <span class="font-bold text-cyan-blue">47%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-cyan-blue h-2 rounded-full" style="width: 47%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 pt-6 border-t">
+                            <h4 class="font-bold mb-3">Recent Activities</h4>
+                            <div class="space-y-3">
+                                <div class="flex items-center text-sm">
+                                    <i class="fas fa-image text-secondary mr-3"></i>
+                                    <span>Generated "Ocean Peace" image</span>
+                                    <span class="ml-auto text-text-secondary">1 hour 30 mins ago</span>
+                                </div>
+                                <div class="flex items-center text-sm">
+                                    <i class="fas fa-comment text-accent mr-3"></i>
+                                    <span>Completed weekly reflection</span>
+                                    <span class="ml-auto text-text-secondary">1 day ago</span>
+                                </div>
+                                <div class="flex items-center text-sm">
+                                    <i class="fas fa-chart-line text-cyan-blue mr-3"></i>
+                                    <span>Progress report generated</span>
+                                    <span class="ml-auto text-text-secondary">3 days ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Family Gallery Preview -->
+                    <div class="bg-card-bg rounded-2xl shadow-lg p-6 card-hover">
+                        <h3 class="text-xl font-bold mb-6">Family Gallery</h3>
+                        <p class="text-text-secondary mb-6">Uploaded family pictures for memory enhancement</p>
+                        
+                        <div class="grid grid-cols-3 gap-3 mb-6">
+                            <div class="aspect-square rounded-lg overflow-hidden">
+                                <img src="https://picsum.photos/200?random=2" alt="Family photo 1" class="w-full h-full object-cover" loading="lazy">
+                            </div>
+                            <div class="aspect-square rounded-lg overflow-hidden">
+                                <img src="https://picsum.photos/200?random=3" alt="Family photo 2" class="w-full h-full object-cover" loading="lazy">
+                            </div>
+                            <div class="aspect-square rounded-lg overflow-hidden">
+                                <img src="https://picsum.photos/200?random=4" alt="Family photo 3" class="w-full h-full object-cover" loading="lazy">
+                            </div>
+                            <div class="aspect-square rounded-lg overflow-hidden">
+                                <img src="https://picsum.photos/200?random=5" alt="Family photo 4" class="w-full h-full object-cover" loading="lazy">
+                            </div>
+                            <div class="aspect-square rounded-lg overflow-hidden">
+                                <img src="https://picsum.photos/200?random=6" alt="Family photo 5" class="w-full h-full object-cover" loading="lazy">
+                            </div>
+                            <div class="aspect-square rounded-lg overflow-hidden bg-gradient-to-br from-secondary/20 to-accent/20 flex items-center justify-center">
+                                <i class="fas fa-plus text-secondary text-2xl"></i>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full bg-light-bg text-secondary font-semibold py-3 rounded-lg hover:bg-secondary/10 transition-colors">
+                            <i class="fas fa-images mr-2"></i> Manage Gallery
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Tech Stack Info -->
+                <div class="bg-gradient-to-r from-secondary/5 to-accent/5 rounded-2xl p-8">
+                    <h3 class="text-2xl font-bold mb-6 text-center">Powered by Advanced AI Technology</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-md">
+                                <i class="fab fa-python text-secondary text-2xl"></i>
+                            </div>
+                            <h4 class="font-bold">Python & FastAPI</h4>
+                            <p class="text-sm text-text-secondary">Backend Processing</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-md">
+                                <i class="fas fa-microchip text-accent text-2xl"></i>
+                            </div>
+                            <h4 class="font-bold">CUDA & NVIDIA T4 (AWS EC2 (g4dn.xlarge)GPU) </h4>
+                            <p class="text-sm text-text-secondary">GPU Acceleration</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-md">
+                                <i class="fas fa-brain text-cyan-blue text-2xl"></i>
+                            </div>
+                            <h4 class="font-bold">LCM (LLAMA 3) + GAN (SDXL TURBO)</h4>
+                            <p class="text-sm text-text-secondary"> Impact prompt & Image Generation</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-md">
+                                <i class="fas fa-balance-scale text-neon-green text-2xl"></i>
+                            </div>
+                            <h4 class="font-bold">Emotion Comparator</h4>
+                            <p class="text-sm text-text-secondary">User Emotion Validation</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Image Generation Section -->
+        <section id="generate" class="py-16">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">Generate <span class="text-accent">Emotion-Based</span> Images</h2>
+                    <p class="text-text-secondary max-w-2xl mx-auto">Speak your feelings and watch them transform into beautiful, realistic images</p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <!-- Speech Input Panel -->
+                    <div class="bg-white rounded-2xl shadow-xl p-8 card-hover">
+                        <h3 class="text-2xl font-bold mb-6">Speech Input</h3>
+                        
+                        <div class="mb-8">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="font-bold text-lg">Record Your Emotion</h4>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm text-text-secondary">Language:</span>
+                                    <select class="bg-light-bg rounded-lg px-3 py-1">
+                                        <option>English</option>
+                                        <option>Hindi</option>
+                                        <option>Bengali</option>
+                                        <option>Marathi</option>
+                                        <option>Telegu</option>
+                                        <option>Tamil</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="relative mb-6">
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="relative">
+                                        <div class="w-32 h-32 bg-gradient-to-br from-accent/20 to-cyan-blue/20 rounded-full flex items-center justify-center pulse-ring">
+                                            <button id="record-button" class="w-24 h-24 bg-gradient-to-br from-accent to-cyan-blue rounded-full flex items-center justify-center hover:scale-105 transition-transform">
+                                                <i class="fas fa-microphone text-white text-3xl"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="h-48 bg-light-bg rounded-xl"></div>
+                            </div>
+                            
+                            <div class="text-center mb-6">
+                                <p class="text-text-secondary">Click the microphone and speak naturally about your feelings</p>
+                            </div>
+                            
+                            <div class="flex justify-center space-x-4">
+                                <button class="bg-secondary text-white px-6 py-2 rounded-lg font-semibold">
+                                    <i class="fas fa-play mr-2"></i> Start Recording
+                                </button>
+                                <button class="border border-gray-300 px-6 py-2 rounded-lg font-semibold">
+                                    <i class="fas fa-stop mr-2"></i> Stop
+                                </button>
+                                <button class="border border-gray-300 px-6 py-2 rounded-lg font-semibold">
+                                    <i class="fas fa-redo mr-2"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Text Input Alternative -->
+                        <div>
+                            <h4 class="font-bold text-lg mb-4">Or Type Your Emotion</h4>
+                            <textarea 
+                                class="w-full h-40 bg-light-bg rounded-xl p-4 border border-gray-200 focus:border-accent focus:outline-none resize-none"
+                                placeholder="Describe how you're feeling today... (e.g., 'I feel calm and peaceful, like watching gentle waves on a quiet beach at sunset')"
+                            ></textarea>
+                            
+                            <div class="flex justify-between items-center mt-4">
+                                <div class="text-sm text-text-secondary">
+                                    <i class="fas fa-info-circle mr-1"></i> Although Neurodegenerative Disorder makes it difficult for patients to write elaborative texts but it is preferred to do so for seemless generation
+                                </div>
+                                <button class="bg-accent text-white px-8 py-3 rounded-full font-semibold hover:bg-accent/90 transition-colors">
+                                    Generate Image <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Preview & Results Panel -->
+                    <div class="bg-white rounded-2xl shadow-xl p-8 card-hover">
+                        <h3 class="text-2xl font-bold mb-6">Generated Results</h3>
+                        
+                        <div class="mb-8">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="font-bold text-lg">Emotion Analysis</h4>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm font-semibold text-secondary">Confidence: 94%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-light-bg rounded-xl p-4 mb-6">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="font-medium">Detected Text:</span>
+                                    <span class="text-sm text-text-secondary">"I feel peaceful watching the sunset over calm ocean waves"</span>
+                                </div>
+                                
+                                <div class="space-y-3">
+                                    <div class="flex items-center">
+                                        <div class="w-24 font-medium">Primary Emotion:</div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center">
+                                                <span class="mr-3">Peaceful</span>
+                                                <div class="flex-1 bg-gray-200 rounded-full h-2">
+                                                    <div class="bg-secondary h-2 rounded-full" style="width: 88%"></div>
+                                                </div>
+                                                <span class="ml-3 font-bold">88%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center">
+                                        <div class="w-24 font-medium">Secondary:</div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center">
+                                                <span class="mr-3">Calm</span>
+                                                <div class="flex-1 bg-gray-200 rounded-full h-2">
+                                                    <div class="bg-accent h-2 rounded-full" style="width: 76%"></div>
+                                                </div>
+                                                <span class="ml-3 font-bold">76%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center">
+                                        <div class="w-24 font-medium">Tertiary:</div>
+                                        <div class="flex-1">
+                                            <div class="flex items-center">
+                                                <span class="mr-3">Hopeful</span>
+                                                <div class="flex-1 bg-gray-200 rounded-full h-2">
+                                                    <div class="bg-cyan-blue h-2 rounded-full" style="width: 62%"></div>
+                                                </div>
+                                                <span class="ml-3 font-bold">62%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Generated Image Preview -->
+                        <div>
+                            <h4 class="font-bold text-lg mb-4">Generated Image</h4>
+                            <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-6 mb-6">
+                                <div class="aspect-video rounded-lg overflow-hidden mb-4">
+                                    <img src="https://picsum.photos/800/450?random=7" alt="Generated peaceful ocean sunset" class="w-full h-full object-cover" loading="lazy">
+                                </div>
+                                
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <h5 class="font-bold text-lg">Ocean Peace</h5>
+                                        <p class="text-text-secondary text-sm">Generated: Just now</p>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button class="bg-white border border-gray-300 w-10 h-10 rounded-lg flex items-center justify-center hover:bg-gray-50">
+                                            <i class="fas fa-download text-gray-700"></i>
+                                        </button>
+                                        <button class="bg-white border border-gray-300 w-10 h-10 rounded-lg flex items-center justify-center hover:bg-gray-50">
+                                            <i class="fas fa-share-alt text-gray-700"></i>
+                                        </button>
+                                        <button class="bg-secondary text-white w-10 h-10 rounded-lg flex items-center justify-center hover:bg-secondary/90">
+                                            <i class="fas fa-save"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center">
+                                <p class="text-text-secondary mb-4">Image generated using Large Concept Model + Generative Adversarial Network (SDXL TURBO)</p>
+                                <button class="bg-gradient-to-r from-secondary to-accent text-white px-8 py-3 rounded-full font-semibold hover:opacity-90 transition-opacity">
+                                    <i class="fas fa-sync-alt mr-2"></i> Regenerate with Variations
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Image Gallery Section -->
+        <section id="gallery" class="py-16 bg-white wave-pattern">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">Your <span class="text-secondary">Emotion</span> Gallery</h2>
+                    <p class="text-text-secondary max-w-2xl mx-auto">All your generated images organized by emotion and date</p>
+                </div>
+                
+                <!-- Filter Controls -->
+                <div class="flex flex-wrap justify-between items-center mb-8 bg-light-bg rounded-xl p-4">
+                    <div class="flex flex-wrap gap-4 mb-4 md:mb-0">
+                        <button class="bg-secondary text-white px-4 py-2 rounded-lg font-semibold">All Emotions</button>
+                        <button class="bg-white border border-gray-300 px-4 py-2 rounded-lg font-semibold hover:bg-gray-50">Happy</button>
+                        <button class="bg-white border border-gray-300 px-4 py-2 rounded-lg font-semibold hover:bg-gray-50">Peaceful</button>
+                        <button class="bg-white border border-gray-300 px-4 py-2 rounded-lg font-semibold hover:bg-gray-50">Energetic</button>
+                        <button class="bg-white border border-gray-300 px-4 py-2 rounded-lg font-semibold hover:bg-gray-50">Melancholy</button>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <input type="text" placeholder="Search images..." class="bg-white border border-gray-300 rounded-lg pl-10 pr-4 py-2 focus:outline-none focus:border-accent">
+                            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                        <select class="bg-white border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:border-accent">
+                            <option>Sort by: Newest</option>
+                            <option>Sort by: Oldest</option>
+                            <option>Sort by: Emotion</option>
+                            <option>Sort by: Title</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Gallery Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12">
+                    <!-- Gallery Item 1 -->
+                    <div class="bg-card-bg rounded-xl overflow-hidden shadow-lg card-hover">
+                        <div class="aspect-square overflow-hidden">
+                            <img src="https://picsum.photos/400?random=8" alt="Mountain serenity" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110" loading="lazy">
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-lg">Mountain Serenity</h4>
+                                <span class="bg-secondary/10 text-secondary text-xs font-semibold px-2 py-1 rounded">Peaceful</span>
+                            </div>
+                            <p class="text-text-secondary text-sm mb-3">"I feel at peace in the mountains"</p>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-text-secondary">Dec 15, 2023</span>
+                                <div class="flex space-x-2">
+                                    <button class="text-accent hover:text-accent/80">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="text-secondary hover:text-secondary/80">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Gallery Item 2 -->
+                    <div class="bg-card-bg rounded-xl overflow-hidden shadow-lg card-hover">
+                        <div class="aspect-square overflow-hidden">
+                            <img src="https://picsum.photos/400?random=9" alt="Joyful celebration" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110" loading="lazy">
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-lg">Joyful Celebration</h4>
+                                <span class="bg-green-100 text-green-800 text-xs font-semibold px-2 py-1 rounded">Happy</span>
+                            </div>
+                            <p class="text-text-secondary text-sm mb-3">"Feeling ecstatic and full of joy"</p>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-text-secondary">Dec 10, 2023</span>
+                                <div class="flex space-x-2">
+                                    <button class="text-accent hover:text-accent/80">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="text-secondary hover:text-secondary/80">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Gallery Item 3 -->
+                    <div class="bg-card-bg rounded-xl overflow-hidden shadow-lg card-hover">
+                        <div class="aspect-square overflow-hidden">
+                            <img src="https://picsum.photos/400?random=10" alt="Ocean calm" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110" loading="lazy">
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-lg">Ocean Calm</h4>
+                                <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-1 rounded">Calm</span>
+                            </div>
+                            <p class="text-text-secondary text-sm mb-3">"The ocean waves soothe my soul"</p>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-text-secondary">Dec 5, 2023</span>
+                                <div class="flex space-x-2">
+                                    <button class="text-accent hover:text-accent/80">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="text-secondary hover:text-secondary/80">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Gallery Item 4 -->
+                    <div class="bg-card-bg rounded-xl overflow-hidden shadow-lg card-hover">
+                        <div class="aspect-square overflow-hidden">
+                            <img src="https://picsum.photos/400?random=11" alt="Forest energy" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110" loading="lazy">
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-lg">Forest Energy</h4>
+                                <span class="bg-yellow-100 text-yellow-800 text-xs font-semibold px-2 py-1 rounded">Energetic</span>
+                            </div>
+                            <p class="text-text-secondary text-sm mb-3">"I feel alive in the forest"</p>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-text-secondary">Nov 28, 2023</span>
+                                <div class="flex space-x-2">
+                                    <button class="text-accent hover:text-accent/80">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="text-secondary hover:text-secondary/80">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Gallery Item 5 -->
+                    <div class="bg-card-bg rounded-xl overflow-hidden shadow-lg card-hover">
+                        <div class="aspect-square overflow-hidden">
+                            <img src="https://picsum.photos/400?random=12" alt="Rainy reflection" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110" loading="lazy">
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-lg">Rainy Reflection</h4>
+                                <span class="bg-purple-100 text-purple-800 text-xs font-semibold px-2 py-1 rounded">Melancholy</span>
+                            </div>
+                            <p class="text-text-secondary text-sm mb-3">"Rainy days make me reflective"</p>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-text-secondary">Nov 20, 2023</span>
+                                <div class="flex space-x-2">
+                                    <button class="text-accent hover:text-accent/80">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="text-secondary hover:text-secondary/80">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Gallery Item 6 -->
+                    <div class="bg-card-bg rounded-xl overflow-hidden shadow-lg card-hover">
+                        <div class="aspect-square overflow-hidden">
+                            <img src="https://picsum.photos/400?random=13" alt="Sunset hope" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110" loading="lazy">
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-lg">Sunset Hope</h4>
+                                <span class="bg-pink-100 text-pink-800 text-xs font-semibold px-2 py-1 rounded">Hopeful</span>
+                            </div>
+                            <p class="text-text-secondary text-sm mb-3">"Every sunset brings new hope"</p>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-text-secondary">Nov 15, 2023</span>
+                                <div class="flex space-x-2">
+                                    <button class="text-accent hover:text-accent/80">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="text-secondary hover:text-secondary/80">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Gallery Item 7 -->
+                    <div class="bg-card-bg rounded-xl overflow-hidden shadow-lg card-hover">
+                        <div class="aspect-square overflow-hidden">
+                            <img src="https://picsum.photos/400?random=14" alt="Winter solitude" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110" loading="lazy">
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-lg">Winter Solitude</h4>
+                                <span class="bg-gray-100 text-gray-800 text-xs font-semibold px-2 py-1 rounded">Lonely</span>
+                            </div>
+                            <p class="text-text-secondary text-sm mb-3">"Winter makes me feel alone"</p>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-text-secondary">Nov 10, 2023</span>
+                                <div class="flex space-x-2">
+                                    <button class="text-accent hover:text-accent/80">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="text-secondary hover:text-secondary/80">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Gallery Item 8 -->
+                    <div class="bg-card-bg rounded-xl overflow-hidden shadow-lg card-hover">
+                        <div class="aspect-square overflow-hidden">
+                            <img src="https://picsum.photos/400?random=15" alt="Morning excitement" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110" loading="lazy">
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-lg">Morning Excitement</h4>
+                                <span class="bg-orange-100 text-orange-800 text-xs font-semibold px-2 py-1 rounded">Excited</span>
+                            </div>
+                            <p class="text-text-secondary text-sm mb-3">"New day, new possibilities"</p>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-text-secondary">Nov 5, 2023</span>
+                                <div class="flex space-x-2">
+                                    <button class="text-accent hover:text-accent/80">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="text-secondary hover:text-secondary/80">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="flex justify-center">
+                    <nav class="flex items-center space-x-2">
+                        <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="w-10 h-10 flex items-center justify-center rounded-lg bg-secondary text-white font-semibold">1</button>
+                        <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50">2</button>
+                        <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50">3</button>
+                        <span class="px-2">...</span>
+                        <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50">8</button>
+                        <button class="w-10 h-10 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-16">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">About <span class="text-secondary">MindCanvas</span></h2>
+                    <p class="text-text-secondary max-w-3xl mx-auto">A therapeutic tool combining AI, psychology, and art for mental wellness</p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-6">Our Mission</h3>
+                        <p class="text-lg text-text-secondary mb-6">
+                            MindCanvas was created to bridge the gap between emotional expression and visual representation. 
+                            We believe that visualizing emotions can be a powerful therapeutic tool for self-understanding, 
+                            mental wellness, and emotional processing.
+                        </p>
+                        <p class="text-lg text-text-secondary mb-8">
+                            Using advanced AI technologies including Large Concept Models, Generative Adversarial Networks, 
+                            and real-time emotion comparators, we transform spoken words into meaningful visual art that 
+                            reflects the user's emotional state.
+                        </p>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <div class="w-12 h-12 bg-secondary/10 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                    <i class="fas fa-heart text-secondary text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg mb-1">Therapeutic Benefits</h4>
+                                    <p class="text-text-secondary">Helps in emotional regulation, self-awareness, and mental health tracking</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                    <i class="fas fa-brain text-accent text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg mb-1">AI-Powered Analysis</h4>
+                                    <p class="text-text-secondary">Advanced emotion detection and image generation using LCM and GAN models</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="w-12 h-12 bg-cyan-blue/10 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                    <i class="fas fa-shield-alt text-cyan-blue text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg mb-1">Privacy First</h4>
+                                    <p class="text-text-secondary">Your data is encrypted and never shared with third parties</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="bg-gradient-to-br from-secondary/5 to-accent/5 rounded-2xl p-8 h-full">
+                            <h3 class="text-2xl font-bold mb-6">Technology Stack</h3>
+                            
+                            <div class="space-y-6">
+                                <div>
+                                    <h4 class="font-bold text-lg mb-2 flex items-center">
+                                        <i class="fab fa-python text-secondary mr-3"></i> Frontend: Next JS / React JS
+                                    </h4>
+                                    <p class="text-text-secondary">High-Fidelity and highly interactive intrface for better User Experience </p>
+                                </div>
+                            <div class="space-y-6">
+                                <div>
+                                    <h4 class="font-bold text-lg mb-2 flex items-center">
+                                        <i class="fab fa-python text-secondary mr-3"></i> Backend: Python & FastAPI
+                                    </h4>
+                                    <p class="text-text-secondary">High-performance API handling speech processing and image generation</p>
+                                </div>
+                            
+                                <div>
+                                    <h4 class="font-bold text-lg mb-2 flex items-center">
+                                        <i class="fas fa-project-diagram text-cyan-blue mr-3"></i> Models: LCM + GAN
+                                    </h4>
+                                    <p class="text-text-secondary">Large Concept Model for understanding, GAN for realistic image generation</p>
+                                </div>
+                                
+                                <div>
+                                    <h4 class="font-bold text-lg mb-2 flex items-center">
+                                        <i class="fas fa-balance-scale text-neon-green mr-3"></i> Emotion Comparator
+                                    </h4>
+                                    <p class="text-text-secondary">Validates generated images match detected emotions with 94% accuracy</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-8 pt-8 border-t">
+                                <h4 class="font-bold text-lg mb-4">Clinical Validation</h4>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="text-center">
+                                        <div class="text-3xl font-bold text-secondary">0.00%</div>
+                                        <div class="text-sm text-text-secondary">User Satisfaction</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-3xl font-bold text-accent">94%</div>
+                                        <div class="text-sm text-text-secondary">Emotion Accuracy</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-3xl font-bold text-cyan-blue">70.00%</div>
+                                        <div class="text-sm text-text-secondary">Therapeutic Improvement</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-3xl font-bold text-neon-green">0 K</div>
+                                        <div class="text-sm text-text-secondary">Active Users</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Team Section -->
+                <div class="text-center mb-12">
+                    <h3 class="text-2xl font-bold mb-4">Our <span class="text-accent">Team</span></h3>
+                    <p class="text-text-secondary max-w-2xl mx-auto">Experts in AI, psychology, and healthcare technology</p>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="text-center">
+                        <div class="w-32 h-32 rounded-full overflow-hidden mx-auto mb-4 border-4 border-accent/20">
+                            <img src="https://picsum.photos/200?random=16" alt="Dr. Sarah Chen" class="w-full h-full object-cover" loading="lazy">
+                        </div>
+                        <h4 class="font-bold text-lg">Abhirup Chakraborty</h4>
+                        <p class="text-text-secondary mb-2">Data Engineering </p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-32 h-32 rounded-full overflow-hidden mx-auto mb-4 border-4 border-secondary/20">
+                            <img src="https://picsum.photos/200?random=17" alt="Dr. Michael Rodriguez" class="w-full h-full object-cover" loading="lazy">
+                        </div>
+                        <h4 class="font-bold text-lg">Souhardya Chowdhury</h4>
+                        <p class="text-text-secondary mb-2">Data Management and Cloud Management</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-32 h-32 rounded-full overflow-hidden mx-auto mb-4 border-4 border-cyan-blue/20">
+                            <img src="https://picsum.photos/200?random=18" alt="Dr. James Wilson" class="w-full h-full object-cover" loading="lazy">
+                        </div>
+                        <h4 class="font-bold text-lg">Soujit Ghosh</h4>
+                        <p class="text-text-secondary mb-2">Model Training & Development</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-32 h-32 rounded-full overflow-hidden mx-auto mb-4 border-4 border-neon-green/20">
+                            <img src="https://picsum.photos/200?random=19" alt="Emma Thompson" class="w-full h-full object-cover" loading="lazy">
+                        </div>
+                        <h4 class="font-bold text-lg">Sarthak Pal</h4>
+                        <p class="text-text-secondary mb-2">Product Design and Management</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-16 bg-white wave-pattern">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">Contact <span class="text-secondary">Us</span></h2>
+                    <p class="text-text-secondary max-w-2xl mx-auto">Get in touch for inquiries, partnerships, or support</p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <!-- Contact Form -->
+                    <div class="bg-card-bg rounded-2xl shadow-lg p-8 card-hover">
+                        <h3 class="text-2xl font-bold mb-6">Send us a Message</h3>
+                        
+                        <form id="contact-form">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="block text-text-primary font-medium mb-2">First Name</label>
+                                    <input type="text" class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent" placeholder="John">
+                                </div>
+                                <div>
+                                    <label class="block text-text-primary font-medium mb-2">Last Name</label>
+                                    <input type="text" class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent" placeholder="Doe">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label class="block text-text-primary font-medium mb-2">Email Address</label>
+                                <input type="email" class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent" placeholder="john@example.com">
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label class="block text-text-primary font-medium mb-2">Subject</label>
+                                <select class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent">
+                                    <option>General Inquiry</option>
+                                    <option>Technical Support</option>
+                                    <option>Therapy Partnership</option>
+                                    <option>Research Collaboration</option>
+                                    <option>Feedback</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label class="block text-text-primary font-medium mb-2">Message</label>
+                                <textarea class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 h-40 focus:outline-none focus:border-accent" placeholder="Your message here..."></textarea>
+                            </div>
+                            
+                            <div class="flex items-center mb-6">
+                                <input type="checkbox" id="consent" class="mr-3">
+                                <label for="consent" class="text-text-secondary text-sm">
+                                    I agree to the privacy policy and consent to being contacted
+                                </label>
+                            </div>
+                            
+                            <button type="submit" class="w-full bg-secondary text-white py-3 rounded-lg font-semibold hover:bg-secondary/90 transition-colors">
+                                Send Message <i class="fas fa-paper-plane ml-2"></i>
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Contact Info -->
+                    <div>
+                        <div class="mb-8">
+                            <h3 class="text-2xl font-bold mb-6">Get in Touch</h3>
+                            <p class="text-text-secondary mb-6">
+                                We're here to help with any questions about MindCanvas, our technology, 
+                                or how it can be integrated into therapeutic practices.
+                            </p>
+                            
+                            <div class="space-y-6">
+                                <div class="flex items-start">
+                                    <div class="w-12 h-12 bg-secondary/10 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                        <i class="fas fa-map-marker-alt text-secondary text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg mb-1">Our Office</h4>
+                                        <p class="text-text-secondary">123 Wellness Street<br>San Francisco, CA 94107<br>United States</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                        <i class="fas fa-phone text-accent text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg mb-1">Contact Numbers</h4>
+                                        <p class="text-text-secondary">
+                                            General: +1 (555) 123-4567<br>
+                                            Support: +1 (555) 123-4568<br>
+                                            Clinical: +1 (555) 123-4569
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="w-12 h-12 bg-cyan-blue/10 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                        <i class="fas fa-envelope text-cyan-blue text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg mb-1">Email Addresses</h4>
+                                        <p class="text-text-secondary">
+                                            General: info@mindcanvas.ai<br>
+                                            Support: support@mindcanvas.ai<br>
+                                            Clinical: clinical@mindcanvas.ai
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="w-12 h-12 bg-neon-green/10 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                                        <i class="fas fa-clock text-neon-green text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-lg mb-1">Business Hours</h4>
+                                        <p class="text-text-secondary">
+                                            Monday - Friday: 9:00 AM - 6:00 PM PST<br>
+                                            Saturday: 10:00 AM - 4:00 PM PST<br>
+                                            Sunday: Closed
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Newsletter Subscription -->
+                        <div class="bg-gradient-to-r from-secondary/5 to-accent/5 rounded-2xl p-6">
+                            <h4 class="text-xl font-bold mb-4">Stay Updated</h4>
+                            <p class="text-text-secondary mb-4">Subscribe to our newsletter for updates on new features and research</p>
+                            
+                            <div class="flex">
+                                <input type="email" placeholder="Your email address" class="flex-1 bg-white border border-gray-300 rounded-l-lg px-4 py-3 focus:outline-none focus:border-accent">
+                                <button class="bg-secondary text-white px-6 rounded-r-lg font-semibold hover:bg-secondary/90 transition-colors">
+                                    Subscribe
+                                </button>
+                            </div>
+                            
+                            <p class="text-xs text-text-secondary mt-3">We respect your privacy. Unsubscribe at any time.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Auth Modal (Sign In/Login) -->
+        <div id="auth-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full">
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold">Welcome Back</h3>
+                    <button id="close-auth-modal" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <div class="flex border-b">
+                            <button class="auth-tab active flex-1 py-3 font-semibold border-b-2 border-secondary text-secondary">Sign In</button>
+                            <button class="auth-tab flex-1 py-3 font-semibold text-gray-500">Sign Up</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Sign In Form -->
+                    <div id="signin-form" class="auth-form">
+                        <div class="mb-6">
+                            <label class="block text-text-primary font-medium mb-2">Email Address</label>
+                            <input type="email" class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent" placeholder="you@example.com">
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-text-primary font-medium mb-2">Password</label>
+                            <input type="password" class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent" placeholder="••••••••">
+                        </div>
+                        
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="remember" class="mr-2">
+                                <label for="remember" class="text-text-secondary text-sm">Remember me</label>
+                            </div>
+                            <a href="#forgot-password" class="text-accent text-sm font-medium hover:text-accent/80">Forgot password?</a>
+                        </div>
+                        
+                        <button class="w-full bg-secondary text-white py-3 rounded-lg font-semibold hover:bg-secondary/90 transition-colors mb-4">
+                            Sign In
+                        </button>
+                        
+                        <div class="text-center">
+                            <p class="text-text-secondary text-sm">Don't have an account? <a href="#signup" class="text-accent font-medium hover:text-accent/80">Sign up</a></p>
+                        </div>
+                    </div>
+                    
+                    <!-- Sign Up Form -->
+                    <div id="signup-form" class="auth-form hidden">
+                        <div class="mb-6">
+                            <label class="block text-text-primary font-medium mb-2">Full Name</label>
+                            <input type="text" class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent" placeholder="John Doe">
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-text-primary font-medium mb-2">Email Address</label>
+                            <input type="email" class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent" placeholder="you@example.com">
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-text-primary font-medium mb-2">Password</label>
+                            <input type="password" class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent" placeholder="••••••••">
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-text-primary font-medium mb-2">Confirm Password</label>
+                            <input type="password" class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent" placeholder="••••••••">
+                        </div>
+                        
+                        <div class="flex items-center mb-6">
+                            <input type="checkbox" id="terms" class="mr-2">
+                            <label for="terms" class="text-text-secondary text-sm">
+                                I agree to the <a href="#terms" class="text-accent">Terms of Service</a> and <a href="#privacy" class="text-accent">Privacy Policy</a>
+                            </label>
+                        </div>
+                        
+                        <button class="w-full bg-accent text-white py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors mb-4">
+                            Create Account
+                        </button>
+                        
+                        <div class="text-center">
+                            <p class="text-text-secondary text-sm">Already have an account? <a href="#signin" class="text-secondary font-medium hover:text-secondary/80">Sign in</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Initial Survey Modal -->
+        <div id="survey-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-8">
+                    <div class="text-center mb-8">
+                        <h3 class="text-2xl font-bold mb-2">Welcome to MindCanvas</h3>
+                        <p class="text-text-secondary">Please complete your initial profile setup for personalized experience</p>
+                    </div>
+                    
+                    <form id="survey-form">
+                        <!-- Step 1: Basic Information -->
+                        <div class="survey-step active" data-step="1">
+                            <h4 class="text-xl font-bold mb-6">Step 1: Basic Information</h4>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="block text-text-primary font-medium mb-2">Date of Birth</label>
+                                </input type="date" class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent">
+                                </div>
+                                <div>
+                                    <label class="block text-text-primary font-medium mb-2">Age</label>
+                                    <input type="number" class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent" placeholder="32">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label class="block text-text-primary font-medium mb-2">Occupation</label>
+                                <input type="text" class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent" placeholder="Software Engineer">
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label class="block text-text-primary font-medium mb-2">Location</label>
+                                <input type="text" class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent" placeholder="New York, USA">
+                            </div>
+                            
+                            <div class="flex justify-end">
+                                <button type="button" class="next-step bg-secondary text-white px-6 py-3 rounded-lg font-semibold hover:bg-secondary/90 transition-colors">
+                                    Next <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2: Profile Picture -->
+                        <div class="survey-step hidden" data-step="2">
+                            <h4 class="text-xl font-bold mb-6">Step 2: Profile Picture</h4>
+                            
+                            <div class="text-center mb-8">
+                                <div class="w-48 h-48 rounded-full overflow-hidden border-4 border-accent/20 mx-auto mb-6">
+                                    <img id="profile-preview" src="https://picsum.photos/200?random=20" alt="Profile preview" class="w-full h-full object-cover" loading="lazy">
+                                </div>
+                                
+                                <input type="file" id="profile-upload" class="hidden" accept="image/*">
+                                <label for="profile-upload" class="inline-block bg-light-bg text-secondary font-semibold px-6 py-3 rounded-lg cursor-pointer hover:bg-secondary/10 transition-colors">
+                                    <i class="fas fa-upload mr-2"></i> Upload Profile Picture
+                                </label>
+                                
+                                <p class="text-text-secondary text-sm mt-4">Upload a clear photo of yourself for personalized experience</p>
+                            </div>
+                            
+                            <div class="flex justify-between">
+                                <button type="button" class="prev-step border border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-50 transition-colors">
+                                    <i class="fas fa-arrow-left mr-2"></i> Back
+                                </button>
+                                <button type="button" class="next-step bg-secondary text-white px-6 py-3 rounded-lg font-semibold hover:bg-secondary/90 transition-colors">
+                                    Next <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3: Family Pictures -->
+                        <div class="survey-step hidden" data-step="3">
+                            <h4 class="text-xl font-bold mb-6">Step 3: Family Pictures (5-6 photos)</h4>
+                            <p class="text-text-secondary mb-8">Upload family photos for memory enhancement features</p>
+                            
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
+                                <div class="aspect-square rounded-lg overflow-hidden border-2 border-dashed border-gray-300 flex items-center justify-center bg-light-bg">
+                                    <div class="text-center">
+                                        <i class="fas fa-plus text-gray-400 text-2xl mb-2"></i>
+                                        <p class="text-gray-500 text-sm">Add Photo</p>
+                                    </div>
+                                </div>
+                                <div class="aspect-square rounded-lg overflow-hidden">
+                                    <img src="https://picsum.photos/200?random=21" alt="Family photo 1" class="w-full h-full object-cover" loading="lazy">
+                                </div>
+                                <div class="aspect-square rounded-lg overflow-hidden">
+                                    <img src="https://picsum.photos/200?random=22" alt="Family photo 2" class="w-full h-full object-cover" loading="lazy">
+                                </div>
+                                <div class="aspect-square rounded-lg overflow-hidden">
+                                    <img src="https://picsum.photos/200?random=23" alt="Family photo 3" class="w-full h-full object-cover" loading="lazy">
+                                </div>
+                                <div class="aspect-square rounded-lg overflow-hidden">
+                                    <img src="https://picsum.photos/200?random=24" alt="Family photo 4" class="w-full h-full object-cover" loading="lazy">
+                                </div>
+                                <div class="aspect-square rounded-lg overflow-hidden">
+                                    <img src="https://picsum.photos/200?random=25" alt="Family photo 5" class="w-full h-full object-cover" loading="lazy">
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between">
+                                <button type="button" class="prev-step border border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-50 transition-colors">
+                                    <i class="fas fa-arrow-left mr-2"></i> Back
+                                </button>
+                                <button type="button" class="next-step bg-secondary text-white px-6 py-3 rounded-lg font-semibold hover:bg-secondary/90 transition-colors">
+                                    Next <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 4: Health Information -->
+                        <div class="survey-step hidden" data-step="4">
+                            <h4 class="text-xl font-bold mb-6">Step 4: Health Information</h4>
+                            
+                            <div class="mb-6">
+                                <label class="block text-text-primary font-medium mb-2">Primary Concerns/Problems</label>
+                                <textarea class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 h-32 focus:outline-none focus:border-accent" placeholder="Describe any mental health concerns, memory issues, or emotional challenges you're facing..."></textarea>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label class="block text-text-primary font-medium mb-2">Current Medications</label>
+                                <input type="text" class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent" placeholder="List any current medications">
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label class="block text-text-primary font-medium mb-2">Therapist/Doctor Contact</label>
+                                <input type="text" class="w-full bg-light-bg border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:border-accent" placeholder="Name of your primary healthcare provider">
+                            </div>
+                            
+                            <div class="flex justify-between">
+                                <button type="button" class="prev-step border border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-50 transition-colors">
+                                    <i class="fas fa-arrow-left mr-2"></i> Back
+                                </button>
+                                <button type="button" class="next-step bg-secondary text-white px-6 py-3 rounded-lg font-semibold hover:bg-secondary/90 transition-colors">
+                                    Next <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 5: Consent & Completion -->
+                        <div class="survey-step hidden" data-step="5">
+                            <h4 class="text-xl font-bold mb-6">Step 5: Consent & Completion</h4>
+                            
+                            <div class="bg-light-bg rounded-xl p-6 mb-8">
+                                <h5 class="font-bold text-lg mb-4">Privacy & Data Usage Consent</h5>
+                                
+                                <div class="space-y-4 mb-6">
+                                    <div class="flex items-start">
+                                        <input type="checkbox" id="consent-data" class="mt-1 mr-3">
+                                        <label for="consent-data" class="text-text-secondary">
+                                            I consent to the collection and processing of my emotional data for therapeutic purposes
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="flex items-start">
+                                        <input type="checkbox" id="consent-research" class="mt-1 mr-3">
+                                        <label for="consent-research" class="text-text-secondary">
+                                            I agree to anonymous data being used for research to improve mental health treatments
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="flex items-start">
+                                        <input type="checkbox" id="consent-storage" class="mt-1 mr-3">
+                                        <label for="consent-storage" class="text-text-secondary">
+                                            I consent to secure storage of my images and emotional data on encrypted servers
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="flex items-start">
+                                        <input type="checkbox" id="consent-therapist" class="mt-1 mr-3">
+                                        <label for="consent-therapist" class="text-text-secondary">
+                                            I allow my therapist/doctor to access my progress data (optional)
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <p class="text-text-secondary text-sm">
+                                    All data is encrypted and stored securely. You can withdraw consent at any time in settings.
+                                </p>
+                            </div>
+                            
+                            <div class="flex justify-between">
+                                <button type="button" class="prev-step border border-gray-300 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-50 transition-colors">
+                                    <i class="fas fa-arrow-left mr-2"></i> Back
+                                </button>
+                                <button type="submit" class="bg-accent text-white px-8 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors">
+                                    Complete Setup <i class="fas fa-check ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <!-- Progress Indicator -->
+                    <div class="mt-8 pt-8 border-t">
+                        <div class="flex justify-between mb-2">
+                            <span class="text-text-secondary">Setup Progress</span>
+                            <span class="font-semibold text-secondary">20%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-secondary h-2 rounded-full" style="width: 20%"></div>
+                        </div>
+                        <div class="flex justify-between mt-1">
+                            <span class="text-xs text-text-secondary">Step 1 of 5</span>
+                            <span class="text-xs text-text-secondary">Basic Information</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark-bg text-white pt-12 pb-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+                <!-- Company Info -->
+                <div>
+                    <div class="flex items-center space-x-2 mb-6">
+                        <div class="w-10 h-10 bg-gradient-to-br from-secondary to-accent rounded-full flex items-center justify-center">
+                            <i class="fas fa-brain text-white text-xl"></i>
+                        </div>
+                        <span class="text-2xl font-bold">Mind<span class="text-accent">Canvas</span></span>
+                    </div>
+                    <p class="text-gray-400 mb-6">
+                        Transforming emotions into visual art for mental wellness and therapeutic healing.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-secondary transition-colors">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-secondary transition-colors">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-secondary transition-colors">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-secondary transition-colors">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6">Quick Links</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#home" class="text-gray-400 hover:text-accent transition-colors">Home</a></li>
+                        <li><a href="#dashboard" class="text-gray-400 hover:text-accent transition-colors">Dashboard</a></li>
+                        <li><a href="#generate" class="text-gray-400 hover:text-accent transition-colors">Generate Images</a></li>
+                        <li><a href="#gallery" class="text-gray-400 hover:text-accent transition-colors">Your Gallery</a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-accent transition-colors">About Us</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-accent transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Legal -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6">Legal</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#privacy" class="text-gray-400 hover:text-accent transition-colors">Privacy Policy</a></li>
+                        <li><a href="#terms" class="text-gray-400 hover:text-accent transition-colors">Terms of Service</a></li>
+                        <li><a href="#cookies" class="text-gray-400 hover:text-accent transition-colors">Cookie Policy</a></li>
+                        <li><a href="#data" class="text-gray-400 hover:text-accent transition-colors">Data Processing Agreement</a></li>
+                        <li><a href="#hipaa" class="text-gray-400 hover:text-accent transition-colors">HIPAA Compliance</a></li>
+                        <li><a href="#security" class="text-gray-400 hover:text-accent transition-colors">Security Information</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Contact Info -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6">Contact Info</h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt text-accent mr-3 mt-1"></i>
+                            <span class="text-gray-400">123 Wellness Street, San Francisco, CA 94107</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone text-accent mr-3"></i>
+                            <span class="text-gray-400">+1 (555) 123-4567</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope text-accent mr-3"></i>
+                            <span class="text-gray-400">info@mindcanvas.ai</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-clock text-accent mr-3"></i>
+                            <span class="text-gray-400">Mon-Fri: 9AM-6PM PST</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Bottom Bar -->
+            <div class="pt-8 border-t border-gray-800">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-gray-500 text-sm mb-4 md:mb-0">
+                        © 2023 MindCanvas. All rights reserved. Designed for therapeutic use.
+                    </p>
+                    <div class="flex items-center space-x-6">
+                        <span class="text-gray-500 text-sm flex items-center">
+                            <i class="fas fa-shield-alt text-accent mr-2"></i> HIPAA Compliant
+                        </span>
+                        <span class="text-gray-500 text-sm flex items-center">
+                            <i class="fas fa-lock text-accent mr-2"></i> End-to-End Encryption
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Define data at the beginning
+        const galleryItems = [
+            { 
+                "id": 1, 
+                "title": "Mountain Serenity", 
+                "emotion": "Peaceful", 
+                "emotionColor": "secondary",
+                "description": "\"I feel at peace in the mountains\"",
+                "date": "Dec 15, 2023",
+                "image": "https://picsum.photos/400?random=8"
+            },
+            { 
+                "id": 2, 
+                "title": "Joyful Celebration", 
+                "emotion": "Happy", 
+                "emotionColor": "green",
+                "description": "\"Feeling ecstatic and full of joy\"",
+                "date": "Dec 10, 2023",
+                "image": "https://picsum.photos/400?random=9"
+            },
+            { 
+                "id": 3, 
+                "title": "Ocean Calm", 
+                "emotion": "Calm", 
+                "emotionColor": "blue",
+                "description": "\"The ocean waves soothe my soul\"",
+                "date": "Dec 5, 2023",
+                "image": "https://picsum.photos/400?random=10"
+            },
+            { 
+                "id": 4, 
+                "title": "Forest Energy", 
+                "emotion": "Energetic", 
+                "emotionColor": "yellow",
+                "description": "\"I feel alive in the forest\"",
+                "date": "Nov 28, 2023",
+                "image": "https://picsum.photos/400?random=11"
+            },
+            { 
+                "id": 5, 
+                "title": "Rainy Reflection", 
+                "emotion": "Melancholy", 
+                "emotionColor": "purple",
+                "description": "\"Rainy days make me reflective\"",
+                "date": "Nov 20, 2023",
+                "image": "https://picsum.photos/400?random=12"
+            },
+            { 
+                "id": 6, 
+                "title": "Sunset Hope", 
+                "emotion": "Hopeful", 
+                "emotionColor": "pink",
+                "description": "\"Every sunset brings new hope\"",
+                "date": "Nov 15, 2023",
+                "image": "https://picsum.photos/400?random=13"
+            },
+            { 
+                "id": 7, 
+                "title": "Winter Solitude", 
+                "emotion": "Lonely", 
+                "emotionColor": "gray",
+                "description": "\"Winter makes me feel alone\"",
+                "date": "Nov 10, 2023",
+                "image": "https://picsum.photos/400?random=14"
+            },
+            { 
+                "id": 8, 
+                "title": "Morning Excitement", 
+                "emotion": "Excited", 
+                "emotionColor": "orange",
+                "description": "\"New day, new possibilities\"",
+                "date": "Nov 5, 2023",
+                "image": "https://picsum.photos/400?random=15"
+            }
+        ];
+        
+        const emotions = [
+            { "name": "Happy", "color": "green", "count": 12 },
+            { "name": "Peaceful", "color": "secondary", "count": 8 },
+            { "name": "Energetic", "color": "yellow", "count": 5 },
+            { "name": "Melancholy", "color": "purple", "count": 3 },
+            { "name": "Calm", "color": "blue", "count": 7 },
+            { "name": "Hopeful", "color": "pink", "count": 4 }
+        ];
+        
+        const userData = {
+            "name": "John Doe",
+            "age": 32,
+            "occupation": "Software Engineer",
+            "location": "New York, USA",
+            "joined": "6 months ago",
+            "sessions": 24,
+            "positiveEmotions": 78,
+            "stressLevel": 42,
+            "memoryRetention": 65
+        };
+        
+        // DOM Elements
+        const mobileMenuButton = document.getElementById("mobile-menu-button");
+        const mobileMenu = document.getElementById("mobile-menu");
+        const authModal = document.getElementById("auth-modal");
+        const closeAuthModal = document.getElementById("close-auth-modal");
+        const authTabs = document.querySelectorAll(".auth-tab");
+        const authForms = document.querySelectorAll(".auth-form");
+        const surveyModal = document.getElementById("survey-modal");
+        const surveySteps = document.querySelectorAll(".survey-step");
+        const nextStepButtons = document.querySelectorAll(".next-step");
+        const prevStepButtons = document.querySelectorAll(".prev-step");
+        const profileUpload = document.getElementById("profile-upload");
+        const profilePreview = document.getElementById("profile-preview");
+        const recordButton = document.getElementById("record-button");
+        const contactForm = document.getElementById("contact-form");
+        const surveyForm = document.getElementById("survey-form");
+        
+        // Mobile Menu Toggle
+        mobileMenuButton.addEventListener("click", () => {
+            mobileMenu.classList.toggle("hidden");
+        });
+        
+        // Close mobile menu when clicking outside
+        document.addEventListener("click", (event) => {
+            if (!mobileMenu.contains(event.target) && !mobileMenuButton.contains(event.target)) {
+                mobileMenu.classList.add("hidden");
+            }
+        });
+        
+        // Navigation smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener("click", function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute("href");
+                if (targetId === "#") return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    // Close mobile menu if open
+                    mobileMenu.classList.add("hidden");
+                    
+                    // Scroll to target
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: "smooth"
+                    });
+                }
+            });
+        });
+        
+        // Auth Modal Tabs
+        authTabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+                const target = tab.textContent === "Sign In" ? "signin" : "signup";
+                
+                // Update active tab
+                authTabs.forEach(t => {
+                    t.classList.remove("active", "border-b-2", "border-secondary", "text-secondary");
+                    t.classList.add("text-gray-500");
+                });
+                tab.classList.add("active", "border-b-2", "border-secondary", "text-secondary");
+                tab.classList.remove("text-gray-500");
+                
+                // Show corresponding form
+                authForms.forEach(form => {
+                    form.classList.add("hidden");
+                });
+                document.getElementById(`${target}-form`).classList.remove("hidden");
+            });
+        });
+        
+        // Open Auth Modal (for demo purposes - would be triggered by login button)
+        setTimeout(() => {
+            // authModal.classList.remove("hidden");
+        }, 1000);
+        
+        // Close Auth Modal
+        closeAuthModal.addEventListener("click", () => {
+            authModal.classList.add("hidden");
+        });
+        
+        // Close modals when clicking outside
+        [authModal, surveyModal].forEach(modal => {
+            modal.addEventListener("click", (e) => {
+                if (e.target === modal) {
+                    modal.classList.add("hidden");
+                }
+            });
+        });
+        
+        // Survey Navigation
+        let currentStep = 1;
+        
+        function updateProgress() {
+            const progressBar = document.querySelector(".survey-step.active + div + div .bg-secondary");
+            const progressText = document.querySelector(".survey-step.active + div + div .font-semibold");
+            const stepText = document.querySelector(".survey-step.active + div + div .text-xs:first-child");
+            const stepName = document.querySelector(".survey-step.active + div + div .text-xs:last-child");
+            
+            if (progressBar && progressText && stepText && stepName) {
+                const progress = (currentStep / 5) * 100;
+                progressBar.style.width = `${progress}%`;
+                progressText.textContent = `${Math.round(progress)}%`;
+                stepText.textContent = `Step ${currentStep} of 5`;
+                
+                const stepNames = ["Basic Information", "Profile Picture", "Family Pictures", "Health Information", "Consent & Completion"];
+                stepName.textContent = stepNames[currentStep - 1];
+            }
+        }
+        
+        nextStepButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                if (currentStep < 5) {
+                    surveySteps[currentStep - 1].classList.remove("active");
+                    surveySteps[currentStep - 1].classList.add("hidden");
+                    
+                    surveySteps[currentStep].classList.remove("hidden");
+                    surveySteps[currentStep].classList.add("active");
+                    
+                    currentStep++;
+                    updateProgress();
+                }
+            });
+        });
+        
+        prevStepButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                if (currentStep > 1) {
+                    surveySteps[currentStep - 1].classList.remove("active");
+                    surveySteps[currentStep - 1].classList.add("hidden");
+                    
+                    surveySteps[currentStep - 2].classList.remove("hidden");
+                    surveySteps[currentStep - 2].classList.add("active");
+                    
+                    currentStep--;
+                    updateProgress();
+                }
+            });
+        });
+        
+        // Profile Picture Upload
+        if (profileUpload && profilePreview) {
+            profileUpload.addEventListener("change", function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        profilePreview.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+        
+        // Speech Recording Simulation
+        if (recordButton) {
+            let isRecording = false;
+            
+            recordButton.addEventListener("click", () => {
+                isRecording = !isRecording;
+                
+                if (isRecording) {
+                    recordButton.innerHTML = '<i class="fas fa-stop text-white text-2xl"></i>';
+                    recordButton.classList.remove("bg-gradient-to-br", "from-accent", "to-cyan-blue");
+                    recordButton.classList.add("bg-red-500");
+                    
+                    // Simulate speech detection
+                    setTimeout(() => {
+                        const textarea = document.querySelector("textarea");
+                        if (textarea) {
+                            textarea.value = "\"I feel peaceful watching the sunset over calm ocean waves. The gentle rhythm of the waves brings me tranquility and hope for tomorrow.\"";
+                        }
+                    }, 2000);
+                } else {
+                    recordButton.innerHTML = '<i class="fas fa-microphone text-white text-3xl"></i>';
+                    recordButton.classList.add("bg-gradient-to-br", "from-accent", "to-cyan-blue");
+                    recordButton.classList.remove("bg-red-500");
+                }
+            });
+        }
+        
+        // Form Submission
+        if (contactForm) {
+            contactForm.addEventListener("submit", function(e) {
+                e.preventDefault();
+                alert("Thank you for your message! We'll get back to you soon.");
+                this.reset();
+            });
+        }
+        
+        if (surveyForm) {
+            surveyForm.addEventListener("submit", function(e) {
+                e.preventDefault();
+                alert("Profile setup complete! Welcome to MindCanvas.");
+                surveyModal.classList.add("hidden");
+            });
+        }
+        
+        // Initialize tooltips
+        document.querySelectorAll('[title]').forEach(element => {
+            element.addEventListener('mouseenter', function() {
+                // Simple tooltip implementation
+            });
+        });
+        
+        // Update dashboard stats
+        function updateDashboardStats() {
+            document.querySelectorAll('.dashboard-stat').forEach(stat => {
+                const target = parseInt(stat.getAttribute('data-target'));
+                let current = 0;
+                const increment = target / 100;
+                
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    stat.textContent = Math.round(current) + '%';
+                }, 20);
+            });
+        }
+        
+        // Call on page load
+        window.addEventListener('load', updateDashboardStats);
+        
+        // Gallery filtering
+        document.querySelectorAll('.gallery-filter').forEach(button => {
+            button.addEventListener('click', function() {
+                const filter = this.getAttribute('data-filter');
+                
+                // Update active filter button
+                document.querySelectorAll('.gallery-filter').forEach(btn => {
+                    btn.classList.remove('bg-secondary', 'text-white');
+                    btn.classList.add('bg-white', 'border', 'border-gray-300', 'text-gray-700');
+                });
+                
+                this.classList.remove('bg-white', 'border', 'border-gray-300', 'text-gray-700');
+                this.classList.add('bg-secondary', 'text-white');
+                
+                // Filter gallery items (simulated)
+                console.log(`Filtering by: ${filter}`);
+            });
+        });
+        
+        // Simulate image generation
+        function simulateImageGeneration() {
+            const generateButton = document.querySelector('button:contains("Generate Image")');
+            if (generateButton) {
+                generateButton.addEventListener('click', function() {
+                    // Show loading state
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Generating...';
+                    this.disabled = true;
+                    
+                    // Simulate API call
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                        this.disabled = false;
+                        
+                        // Update generated image
+                        const image = document.querySelector('#generated-image');
+                        if (image) {
+                            const randomNum = Math.floor(Math.random() * 100) + 1;
+                            image.src = `https://picsum.photos/800/450?random=${randomNum}`;
+                            image.alt = "Newly generated emotion-based image";
+                        }
+                        
+                        // Show success message
+                        const successMsg = document.createElement('div');
+                        successMsg.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+                        successMsg.innerHTML = '<i class="fas fa-check-circle mr-2"></i> Image generated successfully!';
+                        document.body.appendChild(successMsg);
+                        
+                        setTimeout(() => {
+                            successMsg.remove();
+                        }, 3000);
+                    }, 2000);
+                });
+            }
+        }
+        
+        // Initialize image generation simulation
+        setTimeout(simulateImageGeneration, 500);
+        
+        // Cookie consent (simplified)
+        if (!localStorage.getItem('cookieConsent')) {
+            setTimeout(() => {
+                const cookieConsent = document.createElement('div');
+                cookieConsent.className = 'fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 bg-white rounded-xl shadow-2xl p-6 z-50 border border-gray-200';
+                cookieConsent.innerHTML = `
+                    <h4 class="font-bold text-lg mb-2">Cookie Consent</h4>
+                    <p class="text-text-secondary text-sm mb-4">We use cookies to enhance your experience and for therapeutic tracking. Your data is encrypted and secure.</p>
+                    <div class="flex space-x-4">
+                        <button id="accept-cookies" class="flex-1 bg-secondary text-white py-2 rounded-lg font-semibold hover:bg-secondary/90">Accept</button>
+                        <button id="reject-cookies" class="flex-1 border border-gray-300 py-2 rounded-lg font-semibold hover:bg-gray-50">Reject</button>
+                    </div>
+                `;
+                document.body.appendChild(cookieConsent);
+                
+                document.getElementById('accept-cookies').addEventListener('click', () => {
+                    localStorage.setItem('cookieConsent', 'true');
+                    cookieConsent.remove();
+                });
+                
+                document.getElementById('reject-cookies').addEventListener('click', () => {
+                    localStorage.setItem('cookieConsent', 'false');
+                    cookieConsent.remove();
+                });
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
